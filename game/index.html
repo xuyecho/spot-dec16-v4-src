@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mabel's Grand Bakery &amp; Market Hall — Spot the Difference</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Verdana,Geneva,sans-serif;background:#fff3d6;color:#40260f;overflow:hidden}
+body{background:radial-gradient(circle at 15% 0,#fffbe8 0,#ffe9b8 42%,#ffd98f 100%)}
+#app{width:1280px;height:720px;margin:0 auto;padding:10px 14px;position:relative}
+header{display:flex;align-items:center;gap:12px;height:86px}
+.logo{width:64px;height:64px;border-radius:18px;background:#e63946;color:#fff;display:grid;place-items:center;font-size:34px;font-weight:900;box-shadow:0 4px 0 #9d1c28;border:3px solid #fff}
+h1{font-size:27px;line-height:1.02;margin:0;letter-spacing:-.5px}.sub{font-size:13px;font-weight:700;color:#8a5a22;margin-top:4px}
+#counter{margin-left:auto;background:#0b2e25;color:#fff;border:5px solid #ffe45e;border-radius:20px;padding:5px 22px;text-align:center;box-shadow:0 6px 0 #061a15,0 0 0 3px #40260f;min-width:224px}
+#counter b{font-size:48px;line-height:1;color:#ffe45e;text-shadow:0 3px 0 #40260f;letter-spacing:1px}#counter span{display:block;font-size:13px;font-weight:900;letter-spacing:3px;color:#b8f1e4}
+.pill{background:#fff;border:2px solid #e8b45a;border-radius:14px;padding:7px 10px;text-align:center;min-width:82px;box-shadow:0 3px 0 #e8b45a}
+.pill b{font-size:21px;display:block}.pill span{font-size:10px;font-weight:900;letter-spacing:1px;color:#8a5a22}
+#stage{display:flex;gap:14px;margin-top:4px}
+.panel{flex:1;background:#fff;border:4px solid #40260f;border-radius:20px;overflow:hidden;box-shadow:0 6px 0 rgba(64,38,15,.25)}
+.panel h2{margin:0;height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:16px;background:#fff8e6;border-bottom:3px solid #40260f}
+.panel h2 em{font-style:normal;background:#2a9d8f;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
+canvas{display:block;width:100%;height:438px;cursor:crosshair;background:#fff}
+#bar{display:flex;align-items:center;gap:9px;margin-top:11px}
+button,select{font:inherit;font-weight:900;border:3px solid #40260f;border-radius:13px;background:#fff;padding:9px 13px;cursor:pointer;box-shadow:0 3px 0 #40260f}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #40260f}.primary{background:#ffb703}.teal{background:#2a9d8f;color:#fff}.red{background:#e63946;color:#fff}
+#checklist{display:flex;gap:6px;align-items:center;background:#fff;border:3px solid #40260f;border-radius:13px;padding:7px 10px;font-size:12px;font-weight:900}
+.dot{width:27px;height:27px;border-radius:50%;border:3px solid #40260f;display:grid;place-items:center;background:#ffe9b8}.dot.done{background:#2a9d8f;color:#fff}
+#msg{flex:1;font-size:14px;font-weight:900;color:#173f35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scenes{display:flex;gap:6px;margin-top:9px}.scene{flex:1;padding:7px 4px;font-size:12px}.scene.active{background:#173f35;color:#fff}.scene .stars{color:#ffb703;letter-spacing:1px}
+#overlay{position:absolute;inset:96px 90px 70px;background:rgba(255,251,232,.97);border:5px solid #40260f;border-radius:26px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:24px;display:none;z-index:5}
+#overlay.show{display:block}#overlay h2{font-size:36px;margin:0 0 6px}#overlay p{font-size:17px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}.card{border:3px solid #40260f;border-radius:18px;padding:14px;background:#fff;text-align:center}.card b{font-size:17px}.card .big{font-size:34px;color:#ffb703;text-shadow:0 2px 0 #40260f}
+.kbd{background:#40260f;color:#fff;border-radius:5px;padding:1px 6px}
+</style></head><body><div id="app">
+<header><div class="logo">M</div><div><h1>Mabel's Grand Bakery<br>&amp; Market Hall</h1><div class="sub">8 SCENES • 56 BIG DIFFERENCES • 2.1× ZOOM LENS</div></div>
+<div class="pill"><b id="score">0</b><span>SCORE</span></div><div class="pill"><b id="streak">×0</b><span>STREAK</span></div><div class="pill"><b id="timer">0:00</b><span>TIME</span></div>
+<div id="counter"><b id="left">7 LEFT</b><span id="foundLabel">FOUND 0 / 7</span></div></header>
+<div id="stage">
+<section class="panel"><h2><span id="leftTitle">Scene 1 · Sunrise Bakery</span><em>ORIGINAL</em></h2><canvas id="cvL" width="574" height="438"></canvas></section>
+<section class="panel"><h2><span>Spot every change →</span><em>CHANGED</em></h2><canvas id="cvR" width="574" height="438"></canvas></section>
+</div>
+<div id="bar"><div id="checklist"></div><div id="msg">Click a difference on either picture!</div>
+<select id="diffSel" aria-label="Difficulty"><option value="cozy">Cozy</option><option value="classic" selected>Classic</option><option value="expert">Expert</option></select>
+<button id="hintBtn" class="primary">◎ Hint (H)</button><button id="zoomBtn" class="teal">⊕ Zoom 2.1× (Z)</button><button id="pauseBtn">❚❚ Pause</button><button id="galleryBtn" class="red">★ Gallery</button></div>
+<nav id="scenes"></nav>
+<div id="overlay"></div>
+</div>
+<script>
+"use strict";
+// Mabel's Grand Bakery & Market Hall — an original, offline spot-the-difference game.
+// Eight bright market scenes, seven large readable differences in every scene.
+const W=574,H=438;
+const SCENES=[
+{name:"Sunrise Bakery",sign:"MABEL'S BAKERY",wall:"#fff1cf",wall2:"#ffd98f",awning:"#e63946",floor:"#c97b3f",shelf:"#8a4b1f",items:["cake","bread","jar","cupcake","pretzel","pie","bottle","croissant","tart","muffin","loaf","cookie","teapot","bun","jam","roll","biscuit","scone","donut","waffle"]},
+{name:"Fruit & Flower Stall",sign:"FRUIT • FLOWERS",wall:"#e8f7d9",wall2:"#bfe8a8",awning:"#2a9d8f",floor:"#9c6b3f",shelf:"#6b4226",items:["apple","pear","flower","melon","grapes","lemon","sunflower","peach","berries","tulip","orange","plum","rose","kiwi","daisy","mango","fig","lily","cherry","herb"]},
+{name:"Cheese & Deli Counter",sign:"CHEESE & DELI",wall:"#fff6d8",wall2:"#ffe29a",awning:"#f4a261",floor:"#a9713f",shelf:"#7c4a21",items:["cheese","wheel","jar","sausage","olive","pickle","butter","egg","ham","cracker","bottle","wedge","salami","yogurt","mustard","brie","roll","dip","gouda","pesto"]},
+{name:"Toy & Kite Corner",sign:"TOYS • KITES • BOOKS",wall:"#dff3ff",wall2:"#a8dcff",awning:"#4361ee",floor:"#b07a45",shelf:"#6b4226",items:["kite","ball","book","teddy","top","blocks","yo-yo","drum","boat","rocket","puzzle","doll","train","kite2","marble","kite3","abacus","mask","globe","pinwheel"]},
+{name:"Seafood & Harbor Stand",sign:"HARBOR FRESH",wall:"#dcf6f2",wall2:"#9fe3da",awning:"#0077b6",floor:"#8a6844",shelf:"#5c4033",items:["fish","crab","shell","shrimp","oyster","squid","clam","starfish","lobster","mussel","seahorse","anchor","bucket","net","pearl","coral","tuna","salmon","scallop","buoy"]},
+{name:"Spice & Tea Arcade",sign:"SPICES • TEA",wall:"#ffe8d6",wall2:"#ffc49b",awning:"#9d4edd",floor:"#9c6644",shelf:"#6f4518",items:["spice","teapot","sack","chili","ginger","cinnamon","tea","pepper","saffron","mint","cardamom","vanilla","turmeric","anise","clove","matcha","rosehip","fennel","nutmeg","paprika"]},
+{name:"Garden & Seed Shop",sign:"GARDEN SHOP",wall:"#eaf7dc",wall2:"#c2e8a0",awning:"#588157",floor:"#a9713f",shelf:"#5f4127",items:["pot","seedling","watercan","sunflower","trowel","seedpack","herb","tomato","carrot","mushroom","bee","butterfly","gloves","bucket2","fern","cactus","sprout","rake","birdhouse","apple2"]},
+{name:"Grand Dessert Hall",sign:"DESSERT HALL ★",wall:"#ffe5ec",wall2:"#ffb3c6",awning:"#d6336c",floor:"#b56576",shelf:"#7c3f58",items:["sundae","cake2","macaron","eclair","pudding","truffle","sorbet","meringue","parfait","brownie","custard","jelly","tiramisu","cupcake2","lollipop","fudge","mousse","pavlova","gelato","bonbon"]}
+];
+const PALETTE=["#e63946","#2a9d8f","#ffb703","#4361ee","#f72585","#fb8500","#06d6a0","#8338ec","#ef476f","#118ab2"];
+const DIFF_TYPES=["color","missing","extra","size","stripe","swap","color"];
+const DIFF_LABEL={color:"changed colour",missing:"vanished",extra:"gained a star ribbon",size:"grew much bigger",stripe:"gained bold stripes",swap:"changed shape"};
+function seeded(n){let x=n*2654435761>>>0;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296}}
+function buildScene(idx){
+ const sc=SCENES[idx],rnd=seeded(idx+11),items=[];
+ const cols=[72,168,264,360,456],rows=[166,248,330,406];
+ // 20 large objects: 5 columns x 4 shelf rows. Big silhouettes first, detail second.
+ for(let r=0;r<4;r++)for(let c=0;c<5;c++){
+   const i=r*5+c;items.push({i,x:cols[c]+(rnd()*14-7),y:rows[r],kind:sc.items[i],color:PALETTE[(i*3+idx)%PALETTE.length],alt:PALETTE[(i*3+idx+5)%PALETTE.length],s:0.84+rnd()*0.12});
+ }
+ const picks=[1,4,6,9,11,14,18].map((v,j)=>(v+idx*(j%3))%20);
+ const uniq=[...new Set(picks)];let k=0;while(uniq.length<7){if(!uniq.includes(k))uniq.push(k);k++}
+ const diffs=uniq.map((item,j)=>({item,type:DIFF_TYPES[j],x:items[item].x,y:items[item].y-18,r:46,label:items[item].kind+" "+DIFF_LABEL[DIFF_TYPES[j]]}));
+ return {...sc,items,diffs};
+}
+const WORLD=SCENES.map((_,i)=>buildScene(i));
+const state={scene:0,found:new Set(),score:0,streak:0,bestStreak:0,mistakes:0,hints:0,seconds:0,paused:false,zoom:false,mouse:{x:287,y:220,side:"R"},hintUntil:0,hintDiff:-1,stars:Array(8).fill(0),done:Array(8).fill(false),cross:{x:287,y:220},flash:null,started:Date.now()};
+const $=id=>document.getElementById(id),cvL=$("cvL"),cvR=$("cvR");
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function circle(ctx,x,y,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+function star(ctx,x,y,r,fill){ctx.fillStyle=fill;ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rad=i%2?r*.45:r;ctx[i?"lineTo":"moveTo"](x+Math.cos(a)*rad,y+Math.sin(a)*rad)}ctx.closePath();ctx.fill();ctx.strokeStyle="#40260f";ctx.lineWidth=2;ctx.stroke()}
+function drawObject(ctx,it,mod){
+ let {x,y}=it,s=it.s,color=it.color,kind=it.kind;
+ if(mod==="missing")return;
+ if(mod==="color")color=it.alt;
+ if(mod==="size")s*=1.55;
+ if(mod==="swap")kind="starfruit";
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.lineWidth=3;ctx.strokeStyle="rgba(64,38,15,.75)";
+ // soft contact shadow + plate/base makes every object read at screenshot size
+ ctx.fillStyle="rgba(64,38,15,.18)";ctx.beginPath();ctx.ellipse(0,4,38,9,0,0,7);ctx.fill();
+ const body=(w,h,c,r=10)=>{ctx.fillStyle=c;rr(ctx,-w/2,-h,w,h,r);ctx.fill();ctx.stroke()};
+ const top=(c)=>{circle(ctx,0,-58,10,c);ctx.stroke()};
+ if(kind.includes("cake")||kind==="tart"||kind==="pie"||kind==="pavlova"||kind==="tiramisu"){
+   body(72,42,"#fff8e6",8);ctx.fillStyle=color;rr(ctx,-36,-42,72,16,7);ctx.fill();ctx.stroke();
+   [-22,0,22].forEach(dx=>circle(ctx,dx,-48,8,color));ctx.strokeStyle="#4361ee";ctx.lineWidth=4;[-14,14].forEach(dx=>{ctx.beginPath();ctx.moveTo(dx,-50);ctx.lineTo(dx,-66);ctx.stroke();circle(ctx,dx,-70,4,"#ffb703")});top("#e63946");
+ }else if(kind.includes("bread")||kind==="loaf"||kind==="bun"||kind==="roll"||kind==="croissant"||kind==="scone"||kind==="biscuit"||kind==="cookie"||kind==="pretzel"||kind==="waffle"||kind==="muffin"||kind==="donut"){
+   ctx.fillStyle=color==="#4361ee"?"#e9a13b":color;ctx.beginPath();ctx.ellipse(0,-28,38,27,0,0,7);ctx.fill();ctx.stroke();
+   ctx.strokeStyle="#fff3d6";ctx.lineWidth=5;[-18,0,18].forEach(dx=>{ctx.beginPath();ctx.moveTo(dx-8,-42);ctx.lineTo(dx+8,-24);ctx.stroke()});
+   if(kind==="donut"){circle(ctx,0,-28,11,"#fff1cf");ctx.stroke()}
+   if(kind==="cookie"||kind==="biscuit"){[[-16,-36],[8,-42],[18,-20],[-4,-16]].forEach(([dx,dy])=>circle(ctx,dx,dy,4,"#5f4127"))}
+   if(kind==="waffle"){ctx.strokeStyle="rgba(95,65,39,.7)";ctx.lineWidth=3;[-18,0,18].forEach(dx=>{ctx.beginPath();ctx.moveTo(dx,-52);ctx.lineTo(dx,-6);ctx.stroke()})}
+   if(kind==="pretzel"){ctx.strokeStyle="#fff3d6";ctx.lineWidth=6;ctx.beginPath();ctx.arc(-14,-30,13,0,7);ctx.stroke();ctx.beginPath();ctx.arc(14,-30,13,0,7);ctx.stroke()}
+   if(kind==="croissant"){ctx.strokeStyle="rgba(95,65,39,.65)";ctx.lineWidth=4;[-20,0,20].forEach(dx=>{ctx.beginPath();ctx.arc(dx,-28,14,-1.2,1.2);ctx.stroke()})}
+ }else if(kind.includes("jar")||kind==="jam"||kind==="spice"||kind==="tea"||kind==="mustard"||kind==="dip"||kind==="pesto"||kind==="yogurt"||kind==="pickle"||kind==="olive"){
+   body(48,58,color,10);ctx.fillStyle="#40260f";rr(ctx,-27,-68,54,14,5);ctx.fill();
+   ctx.fillStyle="#fffbe8";rr(ctx,-17,-42,34,24,5);ctx.fill();star(ctx,0,-30,9,color);
+ }else if(kind.includes("bottle")||kind==="saffron"||kind==="vanilla"||kind==="matcha"){
+   body(34,54,color,12);ctx.fillStyle=color;rr(ctx,-8,-82,16,30,5);ctx.fill();ctx.stroke();ctx.fillStyle="#ffd166";rr(ctx,-10,-90,20,11,3);ctx.fill();ctx.stroke();
+   ctx.fillStyle="#fffbe8";rr(ctx,-13,-38,26,22,4);ctx.fill();
+ }else if(kind.includes("flower")||kind==="sunflower"||kind==="tulip"||kind==="rose"||kind==="daisy"||kind==="lily"||kind==="herb"||kind==="seedling"||kind==="fern"||kind==="sprout"){
+   ctx.strokeStyle="#2d6a4f";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-42);ctx.stroke();
+   for(let i=0;i<8;i++){const a=i*Math.PI/4;circle(ctx,Math.cos(a)*20,-58+Math.sin(a)*20,14,color)}
+   circle(ctx,0,-58,15,"#ffb703");ctx.strokeStyle="rgba(64,38,15,.75)";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-58,15,0,7);ctx.stroke();
+   body(38,24,"#bc6c25",5);
+ }else if(kind==="apple"||kind==="pear"||kind==="lemon"||kind==="peach"||kind==="orange"||kind==="plum"||kind==="kiwi"||kind==="mango"||kind==="fig"||kind==="cherry"||kind==="melon"||kind==="grapes"||kind==="berries"||kind==="tomato"||kind==="apple2"||kind==="starfruit"){
+   if(kind==="grapes"||kind==="berries"||kind==="cherry"){[-18,0,18,-9,9,0].forEach((dx,i)=>{circle(ctx,dx,-48+(i>2?20:0)+(i===5?38:0),15,color);ctx.stroke()})}
+   else if(kind==="starfruit"){star(ctx,0,-36,32,color)}
+   else{circle(ctx,0,-34,34,color);ctx.stroke();ctx.fillStyle="rgba(255,255,255,.45)";ctx.beginPath();ctx.ellipse(-12,-48,11,17,-.5,0,7);ctx.fill()}
+   ctx.strokeStyle="#5f4127";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,-64);ctx.quadraticCurveTo(8,-78,18,-80);ctx.stroke();
+   ctx.fillStyle="#40916c";ctx.beginPath();ctx.ellipse(20,-74,16,8,-.5,0,7);ctx.fill();
+ }else if(kind.includes("cheese")||kind==="wheel"||kind==="wedge"||kind==="brie"||kind==="gouda"||kind==="butter"||kind==="cracker"){
+   ctx.fillStyle=color==="#4361ee"?"#ffb703":color;ctx.beginPath();ctx.moveTo(-40,-4);ctx.lineTo(40,-4);ctx.lineTo(40,-48);ctx.closePath();ctx.fill();ctx.stroke();
+   [[-12,-18,8],[14,-14,6],[24,-32,7]].forEach(([dx,dy,r])=>circle(ctx,dx,dy,r,"rgba(255,255,255,.55)"));
+ }else if(kind.includes("fish")||kind==="tuna"||kind==="salmon"||kind==="squid"||kind==="shrimp"||kind==="seahorse"){
+   ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(-4,-34,38,22,0,0,7);ctx.fill();ctx.stroke();
+   ctx.beginPath();ctx.moveTo(28,-34);ctx.lineTo(52,-56);ctx.lineTo(52,-12);ctx.closePath();ctx.fill();ctx.stroke();
+   circle(ctx,-24,-40,5,"#fff");circle(ctx,-24,-40,2.5,"#40260f");
+   ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.beginPath();ctx.arc(-8,-34,16,-1,1);ctx.stroke();
+ }else if(kind==="crab"||kind==="lobster"){
+   circle(ctx,0,-30,28,color);ctx.stroke();circle(ctx,-42,-52,17,color);ctx.stroke();circle(ctx,42,-52,17,color);ctx.stroke();
+   circle(ctx,-10,-58,6,"#fff");circle(ctx,10,-58,6,"#fff");circle(ctx,-10,-58,3,"#40260f");circle(ctx,10,-58,3,"#40260f");
+   ctx.strokeStyle=color;ctx.lineWidth=6;[-1,1].forEach(d=>{for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(d*24,-18+i*6);ctx.lineTo(d*50,-6+i*8);ctx.stroke()}});
+ }else if(kind.includes("kite")||kind==="pinwheel"||kind==="rocket"||kind==="boat"||kind==="train"||kind==="teddy"||kind==="doll"||kind==="mask"||kind==="globe"||kind==="ball"||kind==="top"||kind==="drum"||kind==="book"||kind==="blocks"||kind==="puzzle"||kind==="abacus"||kind==="yo-yo"||kind==="marble"){
+   if(kind.includes("kite")||kind==="pinwheel"){for(let i=0;i<4;i++){ctx.fillStyle=PALETTE[(i*2)%PALETTE.length];ctx.beginPath();ctx.moveTo(0,-38);ctx.lineTo(Math.cos(i*Math.PI/2)*38,-38+Math.sin(i*Math.PI/2)*38);ctx.lineTo(Math.cos((i+1)*Math.PI/2)*38,-38+Math.sin((i+1)*Math.PI/2)*38);ctx.closePath();ctx.fill();ctx.stroke()}circle(ctx,0,-38,8,"#fff")}
+   else if(kind==="teddy"||kind==="doll"){circle(ctx,-20,-66,13,color);circle(ctx,20,-66,13,color);circle(ctx,0,-52,24,color);ctx.stroke();body(44,38,color,16);circle(ctx,-8,-56,3,"#40260f");circle(ctx,8,-56,3,"#40260f")}
+   else if(kind==="book"||kind==="blocks"||kind==="puzzle"||kind==="abacus"){body(58,62,color,6);ctx.fillStyle="#fffbe8";rr(ctx,-20,-66,40,44,4);ctx.fill();star(ctx,0,-44,14,color)}
+   else{circle(ctx,0,-36,34,color);ctx.stroke();ctx.strokeStyle="#fff";ctx.lineWidth=7;ctx.beginPath();ctx.arc(0,-36,34,-.6,.8);ctx.stroke();ctx.beginPath();ctx.arc(0,-36,34,2.5,3.9);ctx.stroke();star(ctx,0,-36,11,"#fff")}
+ }else if(kind.includes("teapot")||kind==="cupcake"||kind==="cupcake2"||kind==="sundae"||kind==="macaron"||kind==="eclair"||kind==="pudding"||kind==="truffle"||kind==="sorbet"||kind==="meringue"||kind==="parfait"||kind==="brownie"||kind==="custard"||kind==="jelly"||kind==="lollipop"||kind==="fudge"||kind==="mousse"||kind==="gelato"||kind==="bonbon"){
+   ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-30,-52);ctx.lineTo(30,-52);ctx.lineTo(20,-4);ctx.lineTo(-20,-4);ctx.closePath();ctx.fill();ctx.stroke();
+   circle(ctx,-17,-56,14,"#fff");circle(ctx,3,-62,17,color);circle(ctx,22,-54,12,"#fff");top("#e63946");
+   ctx.strokeStyle="#fff";ctx.lineWidth=4;[-14,0,14].forEach(dx=>{ctx.beginPath();ctx.moveTo(dx,-48);ctx.lineTo(dx*.6,-10);ctx.stroke()});
+ }else{
+   // pots, sacks, shells, tools and every remaining market treasure: a bold emblem shape
+   body(56,58,color,14);ctx.fillStyle="rgba(255,255,255,.85)";rr(ctx,-20,-48,40,30,8);ctx.fill();star(ctx,0,-33,14,color);
+   ctx.fillStyle="#40260f";rr(ctx,-30,-68,60,13,5);ctx.fill();
+ }
+ if(mod==="stripe"){ctx.save();ctx.beginPath();ctx.ellipse(0,-34,40,34,0,0,7);ctx.clip();ctx.fillStyle="rgba(255,255,255,.75)";for(let i=-2;i<4;i++){ctx.save();ctx.translate(i*24,-40);ctx.rotate(.6);ctx.fillRect(-4,-60,8,120);ctx.restore()}ctx.strokeStyle="#173f35";ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(0,-34,40,34,0,0,7);ctx.stroke();ctx.restore()}
+ if(mod==="extra"){star(ctx,30,-74,20,"#ffb703");ctx.strokeStyle="#e63946";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(18,-58);ctx.lineTo(6,-28);ctx.moveTo(42,-58);ctx.lineTo(54,-28);ctx.stroke()}
+ ctx.restore();
+}
+function drawScene(ctx,side){
+ const sc=WORLD[state.scene];
+ const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,sc.wall);grad.addColorStop(1,sc.wall2);
+ ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ // bunting + sign: instant market-hall identity in every screenshot
+ for(let i=0;i<9;i++){ctx.fillStyle=PALETTE[i%PALETTE.length];ctx.beginPath();ctx.moveTo(i*66,0);ctx.lineTo(i*66+66,0);ctx.lineTo(i*66+33,34);ctx.closePath();ctx.fill()}
+ ctx.fillStyle="#fffbe8";rr(ctx,137,34,300,44,16);ctx.fill();ctx.strokeStyle="#40260f";ctx.lineWidth=4;ctx.stroke();
+ ctx.fillStyle="#40260f";ctx.font="900 24px Verdana";ctx.textAlign="center";ctx.fillText(sc.sign,287,63);
+ // striped awning
+ for(let i=0;i<12;i++){ctx.fillStyle=i%2?"#fffbe8":sc.awning;ctx.beginPath();ctx.moveTo(i*48,92);ctx.lineTo(i*48+48,92);ctx.lineTo(i*48+40,118);ctx.lineTo(i*48+8,118);ctx.closePath();ctx.fill();ctx.strokeStyle="rgba(64,38,15,.35)";ctx.lineWidth=2;ctx.stroke()}
+ // shelves + floor
+ [166,248,330,406].forEach(y=>{ctx.fillStyle=sc.shelf;rr(ctx,18,y+5,538,13,6);ctx.fill();ctx.fillStyle="rgba(255,255,255,.25)";ctx.fillRect(24,y+7,526,3)});
+ ctx.fillStyle=sc.floor;ctx.fillRect(0,420,W,18);
+ const diffByItem={};sc.diffs.forEach(d=>diffByItem[d.item]=d.type);
+ sc.items.forEach(it=>drawObject(ctx,it,side==="R"?diffByItem[it.i]:null));
+ // found markers on BOTH pictures, big green rings with check badges
+ sc.diffs.forEach((d,j)=>{if(!state.found.has(j))return;
+   ctx.strokeStyle="#06d6a0";ctx.lineWidth=7;ctx.beginPath();ctx.arc(d.x,d.y,43,0,7);ctx.stroke();
+   ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(d.x,d.y,49,0,7);ctx.stroke();
+   circle(ctx,d.x+36,d.y-38,17,"#06d6a0");ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(d.x+36,d.y-38,17,0,7);ctx.stroke();
+   ctx.fillStyle="#fff";ctx.font="900 20px Verdana";ctx.fillText("✓",d.x+36,d.y-31);
+ });
+ if(state.hintDiff>=0&&Date.now()<state.hintUntil){const d=sc.diffs[state.hintDiff];
+   ctx.strokeStyle="#e63946";ctx.lineWidth=6;ctx.setLineDash([12,8]);ctx.beginPath();ctx.arc(d.x,d.y,56+Math.sin(Date.now()/140)*5,0,7);ctx.stroke();ctx.setLineDash([]);
+   ctx.fillStyle="#e63946";rr(ctx,d.x-34,Math.max(96,d.y-84),68,26,12);ctx.fill();ctx.fillStyle="#fff";ctx.font="900 15px Verdana";ctx.fillText("HINT ◎",d.x,Math.max(96,d.y-84)+18);
+ }
+ if(state.flash&&Date.now()<state.flash.until&&state.flash.side===side){const f=state.flash;
+   ctx.strokeStyle=f.ok?"#06d6a0":"#e63946";ctx.lineWidth=6;ctx.beginPath();ctx.arc(f.x,f.y,34,0,7);ctx.stroke();
+   ctx.fillStyle=f.ok?"#06d6a0":"#e63946";ctx.font="900 34px Verdana";ctx.fillText(f.ok?"✓":"✕",f.x,f.y+12);
+ }
+ if(state.zoom&&state.mouse.side===side){const m=state.mouse;
+   ctx.save();ctx.beginPath();ctx.arc(m.x,m.y,92,0,7);ctx.clip();
+   ctx.translate(m.x,m.y);ctx.scale(2.1,2.1);ctx.translate(-m.x,-m.y);
+   // redraw a clean magnified copy (found rings included via recursion guard)
+   const keep=state.zoom;state.zoom=false;drawScene(ctx,side);state.zoom=keep;ctx.restore();
+   ctx.strokeStyle="#173f35";ctx.lineWidth=8;ctx.beginPath();ctx.arc(m.x,m.y,92,0,7);ctx.stroke();
+   ctx.strokeStyle="#ffb703";ctx.lineWidth=3;ctx.beginPath();ctx.arc(m.x,m.y,99,0,7);ctx.stroke();
+   ctx.fillStyle="#173f35";rr(ctx,m.x-52,m.y+78,104,28,13);ctx.fill();ctx.fillStyle="#ffe45e";ctx.font="900 16px Verdana";ctx.fillText("2.1× LENS",m.x,m.y+98);
+ }
+ if(state.paused){ctx.fillStyle="rgba(23,63,53,.82)";ctx.fillRect(0,0,W,H);ctx.fillStyle="#fff";ctx.font="900 52px Verdana";ctx.fillText("❚❚ PAUSED",287,220);ctx.font="700 19px Verdana";ctx.fillText("Press P or Pause to keep hunting",287,258)}
+}
+function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function render(){
+ drawScene(cvL.getContext("2d"),"L");drawScene(cvR.getContext("2d"),"R");
+ const left=7-state.found.size;
+ $("left").textContent=left+" LEFT";$("foundLabel").textContent="FOUND "+state.found.size+" / 7";
+ $("score").textContent=state.score;$("streak").textContent="×"+state.streak;$("timer").textContent=fmt(state.seconds);
+ $("leftTitle").textContent="Scene "+(state.scene+1)+" · "+WORLD[state.scene].name;
+ $("checklist").innerHTML="<span>CHECKLIST</span>"+WORLD[state.scene].diffs.map((d,j)=>'<span class="dot '+(state.found.has(j)?"done":"")+'" title="'+d.label+'">'+(state.found.has(j)?"✓":j+1)+'</span>').join("");
+ $("scenes").innerHTML=WORLD.map((s,i)=>'<button class="scene '+(i===state.scene?"active":"")+'" data-scene="'+i+'">'+(i+1)+". "+s.name.split(" ")[0]+' <span class="stars">'+"★".repeat(state.stars[i])+"☆".repeat(3-state.stars[i])+"</span></button>").join("");
+ document.querySelectorAll("[data-scene]").forEach(b=>b.onclick=()=>loadScene(+b.dataset.scene));
+}
+function msg(t){$("msg").textContent=t}
+function loadScene(i){state.scene=i;state.found=new Set();state.mistakes=0;state.hints=0;state.hintDiff=-1;state.flash=null;msg("Scene "+(i+1)+": find all 7 big differences!");render()}
+function tolerance(){return {cozy:58,classic:50,expert:40}[$("diffSel").value]}
+function pick(x,y,side){
+ if(state.paused)return false;
+ const sc=WORLD[state.scene];let best=-1,bd=1e9;
+ sc.diffs.forEach((d,j)=>{if(state.found.has(j))return;const dist=Math.hypot(x-d.x,y-d.y);if(dist<bd){bd=dist;best=j}});
+ if(best>=0&&bd<=tolerance()){
+   state.found.add(best);state.streak++;state.bestStreak=Math.max(state.bestStreak,state.streak);
+   const mult={cozy:1,classic:1.5,expert:2}[$("diffSel").value];
+   const gain=Math.round((100+Math.min(state.streak,7)*25)*mult);state.score+=gain;
+   state.flash={x,y,side,ok:true,until:Date.now()+700};beep(660+state.streak*60,.12);
+   msg("✓ FOUND "+state.found.size+"/7 — "+sc.diffs[best].label+"  (+"+gain+")");
+   if(state.found.size===7)winScene();
+ }else{
+   state.mistakes++;state.streak=0;state.score=Math.max(0,state.score-25);
+   state.flash={x,y,side,ok:false,until:Date.now()+700};beep(170,.16);msg("✕ Not there — streak reset. "+(7-state.found.size)+" still hiding!");
+ }
+ render();return state.found.size===7;
+}
+function winScene(){
+ const stars=state.mistakes===0&&state.hints===0?3:(state.mistakes<=3&&state.hints<=1?2:1);
+ state.stars[state.scene]=Math.max(state.stars[state.scene],stars);state.done[state.scene]=true;
+ state.score+=250*stars;beep(880,.25);setTimeout(()=>beep(1174,.3),140);
+ const total=state.done.filter(Boolean).length;
+ msg("★★★ Scene complete! "+stars+" stars · "+total+"/8 scenes · "+state.stars.reduce((a,b)=>a+b,0)+"/24 stars");
+ if(total===8)showGallery(true);
+}
+let audio=null;function beep(f,d){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.12,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+function hint(){const left=WORLD[state.scene].diffs.map((d,j)=>j).filter(j=>!state.found.has(j));if(!left.length)return;
+ state.hintDiff=left[0];state.hintUntil=Date.now()+2600;state.hints++;state.score=Math.max(0,state.score-40);msg("◎ Hint ring shown (−40). Follow the red dashes!");beep(520,.1);render()}
+function showGallery(final){
+ const total=state.stars.reduce((a,b)=>a+b,0);
+ $("overlay").innerHTML="<h2>"+(final?"🏆 Grand Market Champion!":"★ 3-Star Gallery")+"</h2><p>"+state.done.filter(Boolean).length+"/8 scenes complete · "+total+"/24 stars · Score "+state.score+" · Best streak ×"+state.bestStreak+" · Time "+fmt(state.seconds)+"</p><div class='grid'>"+
+ WORLD.map((s,i)=>"<div class='card'><b>"+(i+1)+". "+s.name+"</b><div class='big'>"+"★".repeat(state.stars[i])+"☆".repeat(3-state.stars[i])+"</div><div>"+(state.done[i]?"7/7 found ✓":"7 differences waiting")+"</div></div>").join("")+
+ "</div><p>Keys: <span class='kbd'>H</span> hint · <span class='kbd'>Z</span> zoom · <span class='kbd'>P</span> pause · <span class='kbd'>1–8</span> scenes · arrows + <span class='kbd'>Enter</span> crosshair</p><button class='primary' onclick='document.getElementById(\"overlay\").className=\"\"'>Keep hunting →</button>";
+ $("overlay").className="show";
+}
+function canvasPos(e,cv){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+[[cvL,"L"],[cvR,"R"]].forEach(([cv,side])=>{
+ cv.addEventListener("click",e=>{const p=canvasPos(e,cv);pick(p.x,p.y,side)});
+ cv.addEventListener("mousemove",e=>{const p=canvasPos(e,cv);state.mouse={...p,side};state.cross=p;if(state.zoom)render()});
+});
+$("hintBtn").onclick=hint;
+$("zoomBtn").onclick=()=>{state.zoom=!state.zoom;msg(state.zoom?"⊕ 2.1× zoom lens on — move over either picture.":"Zoom lens off.");render()};
+$("pauseBtn").onclick=()=>{state.paused=!state.paused;$("pauseBtn").textContent=state.paused?"▶ Resume":"❚❚ Pause";render()};
+$("galleryBtn").onclick=()=>showGallery(false);
+$("diffSel").onchange=e=>msg("Difficulty: "+e.target.value+" — click tolerance "+tolerance()+"px.");
+addEventListener("keydown",e=>{
+ if(e.key==="h"||e.key==="H")hint();
+ else if(e.key==="z"||e.key==="Z")$("zoomBtn").click();
+ else if(e.key==="p"||e.key==="P")$("pauseBtn").click();
+ else if(e.key>="1"&&e.key<="8")loadScene(+e.key-1);
+ else if(e.key.startsWith("Arrow")){e.preventDefault();const d=18;if(e.key==="ArrowLeft")state.cross.x-=d;if(e.key==="ArrowRight")state.cross.x+=d;if(e.key==="ArrowUp")state.cross.y-=d;if(e.key==="ArrowDown")state.cross.y+=d;state.mouse={...state.cross,side:"R"};state.zoom=true;render()}
+ else if(e.key==="Enter")pick(state.cross.x,state.cross.y,"R");
+});
+setInterval(()=>{if(!state.paused&&state.found.size<7){state.seconds++;$("timer").textContent=fmt(state.seconds)}if(state.hintDiff>=0&&Date.now()>state.hintUntil){state.hintDiff=-1;render()}},1000);
+// Screenshot staging (?shot=cover|hintzoom|dessert|gallery): real game state, real renders.
+const q=new URLSearchParams(location.search),shot=q.get("shot");
+if(shot==="cover"){state.found=new Set([0,1,2,3]);state.score=640;state.streak=4;state.seconds=74;msg("✓ FOUND 4/7 — 3 LEFT!")}
+if(shot==="hintzoom"){state.scene=2;state.found=new Set([0,1,2]);state.score=520;state.streak=3;state.seconds=96;state.hintDiff=3;state.hintUntil=Date.now()+999999;state.zoom=true;state.mouse={x:368,y:312,side:"R"};msg("◎ Hint ring + 2.1× zoom lens — 4 LEFT")}
+if(shot==="dessert"){state.scene=7;state.found=new Set([0,1,2,3,4]);state.score=1180;state.streak=5;state.seconds=151;msg("✓ FOUND 5/7 — 2 LEFT!")}
+if(shot==="gallery"){state.scene=4;state.found=new Set([0,1,2]);state.stars=[3,3,2,3,0,2,0,0];state.done=[true,true,true,true,false,true,false,false];state.score=2840;state.bestStreak=7;state.streak=3;state.seconds=402;showGallery(false);msg("★ Gallery — 5/8 scenes, 13/24 stars")}
+render();
+// Headless playtest hook: proves every scene is winnable through the real pick() path.
+window.__game={state,WORLD,pick,loadScene,render,version:"mabel-v4"};
+</script></body></html>
